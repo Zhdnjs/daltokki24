@@ -4,12 +4,13 @@
 const CFG = {
   startCash: 500000, openHour: 8, lastEntryHour: 23.3, closeHour: 24,
   minutesPerSecond: 1.6,        // 현실 1초 = 게임 1.6분 (하루 약 10분)
-  customerEvery: 11,            // 평점 3점 기준 손님 간격(초)
+  customerEvery: 10,            // 평점 3점 기준 손님 간격(초)
   maxCustomers: 9, patience: 70, boxUnits: 12, maxBoxes: 24, deliveryMinutes: 60,
-  rentPerDay: 45000, wagePerDay: 82560, // 10,320원 × 8시간
+  rentPerDay: 35000, hourlyWage: 10320, // 2026년 최저시급
+  aidBelow: 80000, aidTo: 150000, // 잔액이 바닥나면 본사가 채워 주는 금액
   minorFine: 300000, bagPrice: 100, walkSpeed: 3.3, priceElasticity: 2.2,
-  fryBatch: 8, frySeconds: 12, fryCost: {chicken: 1100, sausage: 700, potato: 900},
-  cashierShift: [14, 22], stockerShift: [10, 18],
+  fryBatch: 8, hotCapacity: 16, frySeconds: 12, fryCost: {chicken: 1100, sausage: 700, potato: 900},
+  cashierShift: [14, 22], stockerShift: [11, 16],
 };
 /* 상품: id, 이름, 모양, 폭, 높이, 깊이, 정가, 원가, 색1, 색2, 인기, 태그, 유통시간(h) */
 const RAW = {
@@ -67,14 +68,14 @@ const RAW = {
     ['soju','소주','bottle',.065,.22,.065,1900,1250,'#4fa86a','#e9f7ea',8,'alcohol night'],
     ['mak','막걸리','bottle',.08,.25,.08,1800,1180,'#f2ede0','#4b8a5a',3,'alcohol night old']],
   F: [
-    ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',30],
-    ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',30],
-    ['roll','원조김밥','box',.2,.06,.07,2900,1900,'#26332a','#f4d35a',6,'meal fresh morning old',30],
-    ['sand','햄에그샌드','tri',.14,.13,.07,2900,1900,'#fff0cf','#e58a96',7,'meal fresh morning',36],
-    ['burg','불고기버거','cup',.13,.08,.13,3200,2100,'#e6a552','#a02c1c',6,'meal fresh young',36],
-    ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',30],
-    ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',30],
-    ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',36],
+    ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',44],
+    ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',44],
+    ['roll','원조김밥','box',.2,.06,.07,2900,1900,'#26332a','#f4d35a',6,'meal fresh morning old',44],
+    ['sand','햄에그샌드','tri',.14,.13,.07,2900,1900,'#fff0cf','#e58a96',7,'meal fresh morning',54],
+    ['burg','불고기버거','box',.12,.08,.12,3200,2100,'#e6a552','#a02c1c',6,'meal fresh young',54],
+    ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',44],
+    ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',44],
+    ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',54],
     ['egg','구운계란','box',.13,.07,.06,2200,1450,'#c98f5c','#ffffff',5,'meal fresh',96],
     ['pud','우유푸딩','cup',.09,.08,.09,2600,1700,'#fff6dc','#b3661f',4,'meal fresh young',72]],
   I: [
@@ -95,7 +96,7 @@ for (const g in RAW) RAW[g].forEach(r => {
 });
 const UPGRADES = {
   cashier:{name:'계산 알바생',cost:0,desc:'매일 14시부터 22시까지 계산을 맡아요. 일급 82,560원.',hire:1},
-  stocker:{name:'진열 알바생',cost:0,desc:'매일 10시부터 18시까지 박스를 진열하고 청소해요. 일급 82,560원.',hire:1},
+  stocker:{name:'진열 알바생',cost:0,desc:'매일 11시부터 16시까지 박스를 진열하고 청소해요. 일급 51,600원.',hire:1},
   potato:{name:'군고구마 기계',cost:180000,desc:'추운 날 잘 팔리는 군고구마를 구울 수 있어요.'},
   parasol:{name:'야외 파라솔',cost:120000,desc:'매장 앞에 자리가 2석 생기고 손님이 10% 늘어요.'},
 };
