@@ -9,15 +9,16 @@ const CFG = {
   rentPerDay: 35000, hourlyWage: 10320, // 2026년 최저시급
   aidBelow: 80000, aidTo: 150000, // 잔액이 바닥나면 본사가 채워 주는 금액
   minorFine: 300000, bagPrice: 100, walkSpeed: 3.3, priceElasticity: 2.2,
+  slowFrameMs: 30, minPixelRatio: .75,  // 한 프레임이 이보다 오래 걸리면 해상도를 여기까지 낮춘다
   fryBatch: 8, hotCapacity: 16, frySeconds: 12, fryCost: {chicken: 1100, sausage: 700, potato: 900},
   cashierShift: [14, 22], stockerShift: [11, 16],
 };
 /* 상품: id, 이름, 모양, 폭, 높이, 깊이, 정가, 원가, 색1, 색2, 인기, 태그, 유통시간(h) */
 const RAW = {
   A1: [
-    ['cup1','육개장 사발면','cup',.15,.09,.15,1200,750,'#d8341f','#ffd25a',9,'ramen hotfood'],
+    ['cup1','소고기 컵면','cup',.15,.09,.15,1200,750,'#d8341f','#ffd25a',9,'ramen hotfood'],
     ['cup2','불맛 볶음면','cup',.13,.12,.13,1500,950,'#1f1a1a','#ff4a26',9,'ramen hotfood young'],
-    ['cup3','김치 큰사발','cup',.16,.1,.16,1400,880,'#c2201c','#f5f0e0',7,'ramen hotfood'],
+    ['cup3','김치 컵면','cup',.16,.1,.16,1400,880,'#c2201c','#f5f0e0',7,'ramen hotfood'],
     ['cup4','짜장 컵면','cup',.13,.12,.13,1500,940,'#4b2b17','#f0b63c',5,'ramen hotfood'],
     ['rm1','얼큰 라면','bag',.15,.19,.05,1000,640,'#e03a22','#fff3d2',5,'home'],
     ['rm2','순한 라면','bag',.15,.19,.05,1000,640,'#f0a02c','#fff3d2',3,'home'],
@@ -26,7 +27,7 @@ const RAW = {
   A2: [
     ['sn1','새우칩','bag',.18,.25,.08,1700,1100,'#f2572e','#ffe9b8',8,'snack'],
     ['sn2','감자칩','bag',.18,.25,.08,1900,1230,'#f4c321','#c2281c',8,'snack'],
-    ['sn3','허니버터 감자','bag',.18,.25,.08,2000,1300,'#ffe58a','#d98814',8,'snack young'],
+    ['sn3','꿀버터 감자','bag',.18,.25,.08,2000,1300,'#ffe58a','#d98814',8,'snack young'],
     ['sn4','양파고리','bag',.18,.25,.08,1700,1100,'#8fb63a','#fff6d6',6,'snack'],
     ['sn5','옥수수콘','bag',.18,.25,.08,1700,1100,'#e9902a','#fff0c0',5,'snack'],
     ['sn6','카라멜 팝콘','bag',.18,.25,.08,2200,1400,'#a44a1c','#ffe1a0',4,'snack young'],
@@ -40,7 +41,7 @@ const RAW = {
     ['br1','크림빵','bag',.16,.14,.07,1600,1050,'#ffe9c4','#e88aa0',7,'bread young'],
     ['br2','단팥빵','bag',.16,.14,.07,1500,980,'#c87b3a','#fff2d6',6,'bread old'],
     ['br3','소보로빵','bag',.16,.14,.07,1500,980,'#e0a14e','#7a3f16',5,'bread old'],
-    ['nut','하루견과','bag',.12,.16,.04,2200,1450,'#5d7a35','#f4e3b2',3,'snack old']],
+    ['nut','견과믹스','bag',.12,.16,.04,2200,1450,'#5d7a35','#f4e3b2',3,'snack old']],
   B2: [
     ['wet','물티슈','box',.2,.08,.11,1500,850,'#ffffff','#3f9fd6',4,'goods'],
     ['tooth','칫솔세트','box',.08,.21,.03,3500,1900,'#2f86c9','#ffffff',2,'goods'],
