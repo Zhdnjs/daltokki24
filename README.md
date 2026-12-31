@@ -33,7 +33,7 @@ A first-person Korean convenience store simulator built with Three.js. No build 
 | E 또는 클릭 | 들기, 채우기, 계산, 청소 |
 | Q | 박스 내려놓기 |
 | Space | 계산대에서 스캔·결제 |
-| Tab | 점주 태블릿 (게임 일시정지) |
+| Tab | 점주 태블릿 (게임 일시정지). 메뉴가 열리면 커서가 화면 중앙에서 시작합니다 |
 | C / F / M | CCTV / 배속 / 소리 |
 
 휴대폰에서는 화면 왼쪽 아래 조이스틱으로 움직이고, 화면을 끌어 둘러봅니다.
@@ -57,7 +57,7 @@ python -m http.server 8000
 | `data.js` | 밸런스(`CFG`), 상품 목록(`RAW`), 날씨, 시설. 난이도나 상품은 여기만 고치면 됩니다. |
 | `index.html` | 화면 구조와 게임 모듈. 매장, 거리, 상품 모양, 길찾기, 손님, 계산, 직원, 메인 루프가 번호 붙은 구역으로 나뉩니다. |
 | `style.css` | HUD, 계산대, 태블릿, 정산표 스타일 |
-| `assets/` | 실사 재질, Blender 상품 모델(`products.glb`), 봉지 구김 맵, 포장용 음식 렌더 |
+| `assets/` | 실사 재질, Blender 상품 모델(`products.glb`), 봉지 구김 맵, 포장용 음식 렌더, 손님·직원 인물(`people/`) |
 | `tools/` | 위 에셋을 다시 만드는 스크립트 |
 
 상품을 바꾸려면 `RAW`의 해당 줄을 고칩니다. 가격표와 발주 목록은 그 값으로 자동 생성됩니다. 포장의 문구와 음식 사진은 `ART`에서 고르고, 새 상품을 넣거나 치수를 바꿨다면 아래처럼 모델을 다시 만듭니다. 진열 칸 수가 정해져 있어 `A1`~`B2`는 8개, `C`는 16개, `F`는 10개, `I`는 3개까지 들어갑니다.
@@ -76,6 +76,10 @@ blender -b --factory-startup -P tools/blender/build_products.py -- items.json as
 # 포장용 음식 사진. 이름을 붙이면 그것만 렌더링합니다 (예: ramen chips)
 blender -b --factory-startup -P tools/blender/render_food.py -- render/
 python tools/prepare_food.py render/ assets/food
+
+# 손님과 직원. rocketbox/에는 Microsoft Rocketbox의 인물 FBX, 텍스처 TGA, 동작 FBX를 한데 모아 둡니다
+blender -b --factory-startup -P tools/blender/build_people.py -- rocketbox/ assets/people
+python tools/prepare_people.py rocketbox/ assets/people
 ```
 
 ## 기여
@@ -84,4 +88,4 @@ python tools/prepare_food.py render/ assets/food
 
 ## 라이선스
 
-코드와 직접 만든 모델·음식 렌더는 [MIT](LICENSE)입니다. 매장·거리 재질과 HDRI는 [Poly Haven](https://polyhaven.com)의 CC0 에셋이며 목록은 [assets/CREDITS.md](assets/CREDITS.md)에 있습니다. [Three.js](https://github.com/mrdoob/three.js)는 MIT, Do Hyeon과 IBM Plex Sans KR 글꼴은 SIL OFL 1.1이며 저장소에 포함하지 않고 CDN에서 불러옵니다.
+코드와 직접 만든 모델·음식 렌더는 [MIT](LICENSE)입니다. 인물은 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)를 줄이고 색을 바꾼 것으로, [Microsoft의 MIT 라이선스](assets/people/LICENSE.md)를 따릅니다. 매장·거리 재질과 HDRI는 [Poly Haven](https://polyhaven.com)의 CC0 에셋이며 목록은 [assets/CREDITS.md](assets/CREDITS.md)에 있습니다. [Three.js](https://github.com/mrdoob/three.js)는 MIT, Do Hyeon과 IBM Plex Sans KR 글꼴은 SIL OFL 1.1이며 저장소에 포함하지 않고 CDN에서 불러옵니다.
