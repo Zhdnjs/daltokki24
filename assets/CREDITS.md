@@ -1,5 +1,7 @@
 # 외부 에셋
 
+## 재질과 조명
+
 모두 [Poly Haven](https://polyhaven.com)의 [CC0](https://polyhaven.com/license) 에셋입니다. 색을 조정하고 WebP로 압축했습니다 (`tools/prepare_textures.py`).
 
 | 에셋 | 쓰인 곳 |
@@ -13,5 +15,11 @@
 | [concrete_wall_008](https://polyhaven.com/a/concrete_wall_008) | 연석, 전봇대, 건물 외벽 |
 | [bark_platanus](https://polyhaven.com/a/bark_platanus) | 가로수 |
 | [phone_shop](https://polyhaven.com/a/phone_shop) | 조명과 반사 (HDRI) |
+
+## 인물과 동작
+
+`people/`는 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)(Copyright (c) 2020 Microsoft, [MIT](people/LICENSE.md))의 인물 12명과 동작 6개입니다. 면과 텍스처를 줄이고 머리·눈 색을 바꿨으며, 직원 조끼와 헬멧을 더했습니다.
+
+## 직접 만든 것
 
 `products/`와 `food/`는 이 저장소의 Blender 스크립트로 직접 만든 것입니다.

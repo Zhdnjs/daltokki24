@@ -5,10 +5,12 @@ body{margin:0;overflow:hidden;background:#141128;color:var(--ink);color-scheme:l
 canvas#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 h1,h2,.num{font-family:"Do Hyeon","Malgun Gothic",sans-serif;font-weight:400;line-height:1.05;margin:0}
 button{font:600 16px/1.2 "IBM Plex Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
-button:hover{background:#fff1c4}button:disabled{opacity:.4;cursor:default}
-button.main{background:var(--hot-d);border-color:var(--hot-d);color:#fff}button.main:hover{background:#a42611}
+button:hover,button.hov{background:#fff1c4}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--hot-d);border-color:var(--hot-d);color:#fff}button.main:hover,button.main.hov{background:#a42611}
 :focus-visible{outline:3px solid var(--moon);outline-offset:2px}
 [hidden]{display:none!important}
+/* 포인터 잠금 중 메뉴에서 쓰는 커서. 항상 화면 중앙에서 시작한다 */
+#cur{position:fixed;left:0;top:0;width:24px;height:30px;z-index:99;pointer-events:none;will-change:transform;filter:drop-shadow(0 1px 2px #0008)}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
@@ -65,6 +67,7 @@ button.main{background:var(--hot-d);border-color:var(--hot-d);color:#fff}button.
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 input,select{font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;border:1.5px solid var(--ink);border-radius:8px;padding:6px 12px;background:#fff;color:var(--ink)}
 .tools input{flex:1 1 160px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;width:100%}.cats button{padding:6px 12px;font-size:15px;border-color:var(--line)}.cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .it{display:grid;grid-template-columns:14px minmax(0,1.6fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .it>i{width:14px;height:34px;border-radius:3px}.it small{display:block;color:var(--dim);font-size:14px}.it .low{color:var(--hot-d);font-weight:700}
 .step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0}.step output{min-width:60px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
@@ -80,6 +83,7 @@ input,select{font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;border:1.5p
 #title .go{display:flex;gap:10px;flex-wrap:wrap}#title .go button{font-size:18px;padding:12px 26px}
 .keys{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px}.keys kbd{background:#fff;color:var(--ink)}
 @media(max-width:720px){
+ .cats{flex-wrap:nowrap;overflow-x:auto}.cats button{flex:none}
  #quests{width:190px;font-size:14px;top:86px}#clock .num,#money .num{font-size:24px}#toasts{top:220px;width:86vw}#hint{display:none}
  #pos{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:62vh}
  .it{grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px}.it>.c{grid-column:2;grid-row:2}.it>.step{grid-row:1/3;grid-column:3}
