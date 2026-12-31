@@ -1,0 +1,109 @@
+/* 밸런스, 상품, 날씨, 시설 데이터.
+   index.html보다 먼저 일반 스크립트로 읽히며, 여기의 const는 게임 모듈에서 그대로 쓸 수 있다. */
+/* ───────── 1. 밸런스 설정: 게임 난이도는 여기서 조절 ───────── */
+const CFG = {
+  startCash: 500000, openHour: 8, lastEntryHour: 23.3, closeHour: 24,
+  minutesPerSecond: 1.6,        // 현실 1초 = 게임 1.6분 (하루 약 10분)
+  customerEvery: 10,            // 평점 3점 기준 손님 간격(초)
+  maxCustomers: 9, patience: 70, boxUnits: 12, maxBoxes: 24, deliveryMinutes: 60,
+  rentPerDay: 35000, hourlyWage: 10320, // 2026년 최저시급
+  aidBelow: 80000, aidTo: 150000, // 잔액이 바닥나면 본사가 채워 주는 금액
+  minorFine: 300000, bagPrice: 100, walkSpeed: 3.3, priceElasticity: 2.2,
+  fryBatch: 8, hotCapacity: 16, frySeconds: 12, fryCost: {chicken: 1100, sausage: 700, potato: 900},
+  cashierShift: [14, 22], stockerShift: [11, 16],
+};
+/* 상품: id, 이름, 모양, 폭, 높이, 깊이, 정가, 원가, 색1, 색2, 인기, 태그, 유통시간(h) */
+const RAW = {
+  A1: [
+    ['cup1','육개장 사발면','cup',.15,.09,.15,1200,750,'#d8341f','#ffd25a',9,'ramen hotfood'],
+    ['cup2','불맛 볶음면','cup',.13,.12,.13,1500,950,'#1f1a1a','#ff4a26',9,'ramen hotfood young'],
+    ['cup3','김치 큰사발','cup',.16,.1,.16,1400,880,'#c2201c','#f5f0e0',7,'ramen hotfood'],
+    ['cup4','짜장 컵면','cup',.13,.12,.13,1500,940,'#4b2b17','#f0b63c',5,'ramen hotfood'],
+    ['rm1','얼큰 라면','bag',.15,.19,.05,1000,640,'#e03a22','#fff3d2',5,'home'],
+    ['rm2','순한 라면','bag',.15,.19,.05,1000,640,'#f0a02c','#fff3d2',3,'home'],
+    ['rice','즉석밥','cup',.14,.06,.14,2100,1400,'#ffffff','#2d7a3a',5,'home old'],
+    ['soup','미역국밥','cup',.14,.13,.14,4200,2800,'#f3ead8','#256b57',3,'home old hotfood']],
+  A2: [
+    ['sn1','새우칩','bag',.18,.25,.08,1700,1100,'#f2572e','#ffe9b8',8,'snack'],
+    ['sn2','감자칩','bag',.18,.25,.08,1900,1230,'#f4c321','#c2281c',8,'snack'],
+    ['sn3','허니버터 감자','bag',.18,.25,.08,2000,1300,'#ffe58a','#d98814',8,'snack young'],
+    ['sn4','양파고리','bag',.18,.25,.08,1700,1100,'#8fb63a','#fff6d6',6,'snack'],
+    ['sn5','옥수수콘','bag',.18,.25,.08,1700,1100,'#e9902a','#fff0c0',5,'snack'],
+    ['sn6','카라멜 팝콘','bag',.18,.25,.08,2200,1400,'#a44a1c','#ffe1a0',4,'snack young'],
+    ['pie','초코파이','box',.2,.13,.09,4800,3300,'#b3221d','#ffe9c2',4,'snack old'],
+    ['stick','초코막대','box',.1,.17,.03,1800,1150,'#d5232c','#ffffff',6,'snack young']],
+  B1: [
+    ['jel1','포도젤리','bag',.13,.17,.04,1500,900,'#7a3a9a','#e5f0a0',7,'snack young'],
+    ['jel2','곰젤리','bag',.13,.17,.04,1800,1100,'#35a04a','#ffe04a',5,'snack young'],
+    ['gum','자일 껌','box',.07,.1,.07,1200,720,'#2fa7a0','#ffffff',5,'snack'],
+    ['choco','밀크초콜릿','box',.16,.1,.02,1700,1050,'#5a2a18','#f4c66c',6,'snack'],
+    ['br1','크림빵','bag',.16,.14,.07,1600,1050,'#ffe9c4','#e88aa0',7,'bread young'],
+    ['br2','단팥빵','bag',.16,.14,.07,1500,980,'#c87b3a','#fff2d6',6,'bread old'],
+    ['br3','소보로빵','bag',.16,.14,.07,1500,980,'#e0a14e','#7a3f16',5,'bread old'],
+    ['nut','하루견과','bag',.12,.16,.04,2200,1450,'#5d7a35','#f4e3b2',3,'snack old']],
+  B2: [
+    ['wet','물티슈','box',.2,.08,.11,1500,850,'#ffffff','#3f9fd6',4,'goods'],
+    ['tooth','칫솔세트','box',.08,.21,.03,3500,1900,'#2f86c9','#ffffff',2,'goods'],
+    ['tissue','여행휴지','box',.13,.1,.09,1200,680,'#f7c8d2','#ffffff',3,'goods'],
+    ['umb','비닐우산','box',.07,.28,.07,6000,3400,'#dfe9ee','#2a2f3a',1,'goods umbrella'],
+    ['batt','건전지','box',.09,.13,.02,3900,2300,'#1f1f24','#e8a52a',2,'goods'],
+    ['mask','마스크','box',.12,.17,.02,1500,700,'#f5f7f8','#6a8fa8',3,'goods'],
+    ['pack','손난로','bag',.11,.15,.03,1000,520,'#f05a28','#ffffff',2,'goods warm'],
+    ['trash','종량제봉투 20L','box',.18,.05,.14,490,460,'#f2f3ee','#38945a',3,'goods old']],
+  C: [
+    ['water','생수','bottle',.07,.24,.07,1100,480,'#bfe3f2','#2a7fc9',10,'drink cool'],
+    ['barley','보리차','bottle',.07,.24,.07,1700,950,'#a86a28','#f6e7b8',5,'drink cool old'],
+    ['cola','콜라','bottle',.07,.24,.07,2300,1450,'#2c120d','#d6202a',9,'drink cool'],
+    ['cider','사이다','bottle',.07,.24,.07,2200,1380,'#d9f0dc','#1f9a4d',7,'drink cool'],
+    ['ion','이온음료','bottle',.07,.24,.07,2000,1250,'#dcefff','#2458b8',6,'drink cool'],
+    ['energy','에너지드링크','can',.06,.15,.06,1700,1050,'#17203a','#b6f02c',6,'drink young'],
+    ['cofcan','캔커피','can',.06,.13,.06,1400,850,'#6a4326','#f0dcb0',7,'drink morning'],
+    ['ameri','아메리카노','pouch',.11,.17,.06,1300,650,'#231a16','#c79a5b',9,'drink morning cool'],
+    ['banana','바나나우유','bottle',.08,.13,.08,1800,1150,'#fbe27a','#2f8f4a',9,'drink milk'],
+    ['straw','딸기우유','carton',.07,.14,.07,1700,1080,'#f6a3b4','#c32748',5,'drink milk young'],
+    ['milk','흰우유','carton',.07,.14,.07,1200,820,'#ffffff','#2b62b5',5,'drink milk'],
+    ['yog','요구르트','bottle',.06,.11,.06,1300,800,'#f1c79a','#d8432c',4,'drink old'],
+    ['beer1','캔맥주','can',.066,.17,.066,2800,1800,'#e9b62c','#ffffff',8,'alcohol night'],
+    ['beer2','흑맥주','can',.066,.17,.066,3200,2050,'#241c18','#d9a441',4,'alcohol night'],
+    ['soju','소주','bottle',.065,.22,.065,1900,1250,'#4fa86a','#e9f7ea',8,'alcohol night'],
+    ['mak','막걸리','bottle',.08,.25,.08,1800,1180,'#f2ede0','#4b8a5a',3,'alcohol night old']],
+  F: [
+    ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',44],
+    ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',44],
+    ['roll','원조김밥','box',.2,.06,.07,2900,1900,'#26332a','#f4d35a',6,'meal fresh morning old',44],
+    ['sand','햄에그샌드','tri',.14,.13,.07,2900,1900,'#fff0cf','#e58a96',7,'meal fresh morning',54],
+    ['burg','불고기버거','box',.12,.08,.12,3200,2100,'#e6a552','#a02c1c',6,'meal fresh young',54],
+    ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',44],
+    ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',44],
+    ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',54],
+    ['egg','구운계란','box',.13,.07,.06,2200,1450,'#c98f5c','#ffffff',5,'meal fresh',96],
+    ['pud','우유푸딩','cup',.09,.08,.09,2600,1700,'#fff6dc','#b3661f',4,'meal fresh young',72]],
+  I: [
+    ['ice1','멜론바','flat',.1,.03,.2,1200,680,'#8fd07a','#ffffff',6,'ice'],
+    ['ice2','초코콘','flat',.1,.03,.2,2200,1400,'#6a3520','#ffd98a',6,'ice young'],
+    ['ice3','쭈쭈바','flat',.1,.03,.2,1500,880,'#5fb4e6','#e8463a',4,'ice young']],
+  T: [['tobacco','담배','box',.055,.088,.022,4500,4050,'#e9e6df','#7b7f88',7,'tobacco']],
+  H: [
+    ['chicken','닭다리 튀김','stick',.08,.17,.06,2900,1100,'#d08a35','#fff',6,'hot'],
+    ['sausage','소시지바','stick',.05,.18,.05,2300,700,'#b5442c','#fff',5,'hot young'],
+    ['potato','군고구마','stick',.08,.13,.07,2000,900,'#8a3d55','#fff',4,'hot warm']],
+};
+const GROUP = {A1:'라면·즉석식',A2:'과자',B1:'간식·빵',B2:'생활용품',C:'음료·주류',F:'신선식품',I:'아이스크림',T:'담배',H:'즉석조리'};
+const ITEMS = [], BY = {};
+for (const g in RAW) RAW[g].forEach(r => {
+  const [id,name,shape,w,h,d,price,cost,c1,c2,pop,tags,life] = r;
+  ITEMS.push(BY[id] = {id,name,shape,w,h,d,base:price,price,cost,c1,c2,pop,tags:tags.split(' '),life,g,promo:0});
+});
+const UPGRADES = {
+  cashier:{name:'계산 알바생',cost:0,desc:'매일 14시부터 22시까지 계산을 맡아요. 일급 82,560원.',hire:1},
+  stocker:{name:'진열 알바생',cost:0,desc:'매일 11시부터 16시까지 박스를 진열하고 청소해요. 일급 51,600원.',hire:1},
+  potato:{name:'군고구마 기계',cost:180000,desc:'추운 날 잘 팔리는 군고구마를 구울 수 있어요.'},
+  parasol:{name:'야외 파라솔',cost:120000,desc:'매장 앞에 자리가 2석 생기고 손님이 10% 늘어요.'},
+};
+const WEATHER = {
+  sun:{n:'맑음',m:{}},
+  rain:{n:'비',m:{umbrella:14,ice:.3,alcohol:1.3,ramen:1.4}},
+  cold:{n:'한파·눈',m:{warm:6,ramen:1.6,hot:1.8,ice:.2,cool:.6}},
+  heat:{n:'폭염',m:{ice:3.2,cool:2,warm:.05,ramen:.6}},
+};
+const WINDOW_PEAK = [[8,1.5],[10,.7],[12,1.7],[14,.7],[17,1.1],[19,1.7],[22,1.2],[24,.7]];
