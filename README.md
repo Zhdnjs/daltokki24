@@ -57,10 +57,26 @@ python -m http.server 8000
 | `data.js` | 밸런스(`CFG`), 상품 목록(`RAW`), 날씨, 시설. 난이도나 상품은 여기만 고치면 됩니다. |
 | `index.html` | 화면 구조와 게임 모듈. 매장, 거리, 상품 모양, 길찾기, 손님, 계산, 직원, 메인 루프가 번호 붙은 구역으로 나뉩니다. |
 | `style.css` | HUD, 계산대, 태블릿, 정산표 스타일 |
+| `assets/` | 실사 재질, Blender 상품 모델(`products.glb`), 봉지 구김 맵, 포장용 음식 렌더 |
+| `tools/` | 위 에셋을 다시 만드는 스크립트 |
 
-상품을 바꾸려면 `RAW`의 해당 줄을 고칩니다. 포장 그림, 가격표, 발주 목록은 그 값으로 자동 생성됩니다. 진열 칸 수가 정해져 있어 `A1`~`B2`는 8개, `C`는 16개, `F`는 10개, `I`는 3개까지 들어갑니다.
+상품을 바꾸려면 `RAW`의 해당 줄을 고칩니다. 가격표와 발주 목록은 그 값으로 자동 생성됩니다. 포장의 문구와 음식 사진은 `ART`에서 고르고, 새 상품을 넣거나 치수를 바꿨다면 아래처럼 모델을 다시 만듭니다. 진열 칸 수가 정해져 있어 `A1`~`B2`는 8개, `C`는 16개, `F`는 10개, `I`는 3개까지 들어갑니다.
 
 브라우저 콘솔의 `store`로 게임 상태를 볼 수 있습니다. 예: `store.sim(1)`, `store.G`.
+
+## 에셋 다시 만들기
+
+Blender 5.3과 Python(`pip install pillow numpy`)이 필요합니다. 게임만 할 때는 필요 없습니다.
+
+```sh
+# 상품 모델 65종과 봉지 구김 맵 (과자봉지는 천 시뮬레이션으로 부풀립니다)
+node tools/export_items.mjs items.json
+blender -b --factory-startup -P tools/blender/build_products.py -- items.json assets/products
+
+# 포장용 음식 사진. 이름을 붙이면 그것만 렌더링합니다 (예: ramen chips)
+blender -b --factory-startup -P tools/blender/render_food.py -- render/
+python tools/prepare_food.py render/ assets/food
+```
 
 ## 기여
 
@@ -68,4 +84,4 @@ python -m http.server 8000
 
 ## 라이선스
 
-코드는 [MIT](LICENSE)입니다. [Three.js](https://github.com/mrdoob/three.js)는 MIT, Do Hyeon과 IBM Plex Sans KR 글꼴은 SIL OFL 1.1이며 저장소에 포함하지 않고 CDN에서 불러옵니다.
+코드와 직접 만든 모델·음식 렌더는 [MIT](LICENSE)입니다. 매장·거리 재질과 HDRI는 [Poly Haven](https://polyhaven.com)의 CC0 에셋이며 목록은 [assets/CREDITS.md](assets/CREDITS.md)에 있습니다. [Three.js](https://github.com/mrdoob/three.js)는 MIT, Do Hyeon과 IBM Plex Sans KR 글꼴은 SIL OFL 1.1이며 저장소에 포함하지 않고 CDN에서 불러옵니다.
