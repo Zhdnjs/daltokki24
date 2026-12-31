@@ -657,7 +657,7 @@ function frame(ts){
   if(mode==='play'){target=findTarget();const h=promptOf(target);const e=$('prompt');if(e._h!==h){e._h=h;e.innerHTML=h}e.hidden=!h;outline.visible=!!target;if(target)outline.box.copy(target.box);$('act').hidden=!touch||!target;$('drop').hidden=!touch||!carry;
     arrow.visible=!!carry;if(carry){const s=SLOT[carry.id];arrow.position.set(s.px+s.nx*.12,Math.max(...s.ys)+.42+Math.sin(ts/180)*.05,s.pz+s.nz*.12)}}else arrow.visible=false;
   if(co)for(const u of co.units)if(u.to)u.m.position.lerp(u.to,Math.min(1,dt*10));if(mode==='checkout'&&!co&&queue[0]?.ready&&!queue[0].done)nextCustomer();
-  if(mode!=='tablet'&&mode!=='report'){for(const c of cars){c.g.position.x+=c.dir*c.v*dt;if(Math.abs(c.g.position.x)>46)c.g.position.x=-c.dir*46}tickRain(dt,mode==='title'?'':G.weather)}
+  if(mode!=='tablet'&&mode!=='report'){for(const c of cars){c.g.visible=mode!=='title'||c.dir<0;/* 타이틀 카메라가 건너편 차로에 있다 */c.g.position.x+=c.dir*c.v*dt;if(Math.abs(c.g.position.x)>46)c.g.position.x=-c.dir*46}tickRain(dt,mode==='title'?'':G.weather)}
   const near=people.some(p=>Math.hypot(p.x-1.2,p.z-4.5)<1.6)||mode!=='title'&&Math.hypot(me.x-1.2,me.z-4.5)<1.7,o=doorL.o=lerp(doorL.o||0,near?1:0,Math.min(1,dt*6));doorL.position.x=.8-o*.74;doorR.position.x=1.6+o*.74;
   tickSays(live?dt:0);
   if((slow-=dt)<=0){slow=.4;daylight(mode==='title'?19.75:G.hour,mode==='title'?'':G.weather);renderer.shadowMap.needsUpdate=true}
