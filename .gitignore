@@ -2,3 +2,6 @@
 node_modules/
 .DS_Store
 Thumbs.db
+items.json
+render/
+__pycache__/
