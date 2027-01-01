@@ -18,8 +18,8 @@
 
 ## 인물과 동작
 
-`people/`는 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)(Copyright (c) 2020 Microsoft, [MIT](people/LICENSE.md))의 인물 12명과 동작 6개입니다. 면과 텍스처를 줄이고 머리·눈 색을 바꿨으며, 직원 조끼와 헬멧을 더했습니다.
+`people/`는 [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)(Copyright (c) 2020 Microsoft, [MIT](people/LICENSE.md))의 인물 10명과 동작 6개입니다. 면과 텍스처를 줄이고 머리·눈 색을 바꿨으며, 직원 조끼와 헬멧을 더했습니다.
 
 ## 직접 만든 것
 
-`products/`와 `food/`는 이 저장소의 Blender 스크립트로 직접 만든 것입니다.
+`night/`(괴물과 샷건), `products/`와 `food/`는 이 저장소의 Blender 스크립트로 직접 만든 것입니다.
