@@ -2,7 +2,7 @@
 import sys, os, numpy as np
 from PIL import Image, ImageFilter
 SRC, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
-ID = dict(male_adult_17='m022', female_adult_12='f012', business_male_01='m005', business_male_06='m025', business_female_04='f020', business_female_02='f015', male_adult_03='m004', male_adult_10='m024', male_adult_06='m011', male_adult_20='m027', female_adult_05='f005', female_adult_09='f009')
+ID = dict(male_adult_17='m022', business_male_01='m005', business_male_06='m025', business_female_04='f020', business_female_02='f015', male_adult_03='m004', male_adult_06='m011', male_adult_20='m027', female_adult_05='f005', female_adult_09='f009')
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def load(k, n): return np.asarray(Image.open(f'{SRC}/{k}_{n}.tga').convert('RGBA'), float) / 255
 def save(a, name, size, q=82): im = Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')); im.resize((size, size), Image.LANCZOS).save(f'{OUT}/{name}.webp', quality=q, method=6)
