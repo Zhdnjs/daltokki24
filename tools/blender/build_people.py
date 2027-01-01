@@ -3,7 +3,7 @@ blender -b --factory-startup -P tools/blender/build_people.py -- <원본 폴더>
 import bpy, sys, os, math
 from mathutils import Matrix, Vector
 A = sys.argv[sys.argv.index('--') + 1:]; SRC, OUT = A[0], os.path.abspath(A[1])
-PEOPLE = 'Male_Adult_17 Female_Adult_12 Business_Male_01 Business_Male_06 Business_Female_04 Business_Female_02 Male_Adult_03 Male_Adult_10 Male_Adult_06 Male_Adult_20 Female_Adult_05 Female_Adult_09'.split()
+PEOPLE = 'Male_Adult_17 Business_Male_01 Business_Male_06 Business_Female_04 Business_Female_02 Male_Adult_03 Male_Adult_06 Male_Adult_20 Female_Adult_05 Female_Adult_09'.split()
 # 이름: (파일, 시작 프레임, 끝 프레임(0=끝까지), 프레임 간격)
 CLIPS = {'walk': ('walk_neutral', 1, 0, 1), 'idle': ('idle_neutral_02', 1, 181, 6), 'sit': ('sit_chair_breathe_01', 1, 181, 6)}
 VEST = ('Male_Adult_20', 'Female_Adult_09'); HELMET = ('Male_Adult_17',)  # 직원 조끼, 배달 헬멧을 붙일 인물

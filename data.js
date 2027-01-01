@@ -2,16 +2,30 @@
    index.html보다 먼저 일반 스크립트로 읽히며, 여기의 const는 게임 모듈에서 그대로 쓸 수 있다. */
 /* ───────── 1. 밸런스 설정: 게임 난이도는 여기서 조절 ───────── */
 const CFG = {
-  startCash: 500000, openHour: 8, lastEntryHour: 23.3, closeHour: 24,
-  minutesPerSecond: 1.6,        // 현실 1초 = 게임 1.6분 (하루 약 10분)
-  customerEvery: 10,            // 평점 3점 기준 손님 간격(초)
-  maxCustomers: 9, patience: 70, boxUnits: 12, maxBoxes: 24, deliveryMinutes: 60,
-  rentPerDay: 35000, hourlyWage: 10320, // 2026년 최저시급
-  aidBelow: 80000, aidTo: 150000, // 잔액이 바닥나면 본사가 채워 주는 금액
-  minorFine: 300000, bagPrice: 100, walkSpeed: 3.3, priceElasticity: 2.2,
+  startCash: 500000, openHour: 22, lastEntryHour: 29.4, closeHour: 30, // 24를 넘으면 다음 날 새벽 (30 = 오전 6시)
+  minutesPerSecond: 1.34,       // 현실 1초 = 게임 1.34분 (하룻밤 약 6분)
+  customerEvery: 9,             // 평점 3점 기준 손님 간격(초)
+  maxCustomers: 7, patience: 60, boxUnits: 6, maxBoxes: 24, deliveryMinutes: 60,
+  messPatience: 6, minPatience: 20, // 치우지 않은 오염 하나마다 줄어드는 대기 시간(초)과 그 하한
+  upkeepPerNight: 10000, hourlyWage: 10320, nightRate: 1.5, shiftHours: 8, // 2026년 최저시급, 야간 할증
+  aidBelow: 80000, aidTo: 150000, // 발주 예산이 바닥나면 본사가 채워 주는 금액
+  noIdFine: 100000, noIdChance: .25, bagPrice: 100, walkSpeed: 3.3,
+  repSale: .05, repKill: .12, repMiss: .015, // 계산 한 번, 괴물 처치로 오르고 품절로 내리는 평점
   slowFrameMs: 30, minPixelRatio: .75,  // 한 프레임이 이보다 오래 걸리면 해상도를 여기까지 낮춘다
   fryBatch: 8, hotCapacity: 16, frySeconds: 12, fryCost: {chicken: 1100, sausage: 700, potato: 900},
-  cashierShift: [14, 22], stockerShift: [11, 16],
+};
+/* 괴물로 변하는 손님과 샷건. 거리는 m, 시간은 현실 초 */
+const HORROR = {
+  turn: {
+    safe: 3, base: .1, step: .035, max: .35,   // 처음 몇 명은 안전하고, 안 변한 손님마다 확률이 오른다
+    byHour: [[22, .7], [24, 1], [27, 1.35], [30, 1.6]], // 시각별 배율
+    stage: {enter: 25, browse: 45, pay: 30},  // 변하는 시점의 비중
+    tell: 1.5, grow: .7, climb: 1.5, fakeTell: .1, // 전조, 몸이 커지는 시간, 계산대를 넘는 시간, 가짜 몸짓 확률
+  },
+  monster: {hp: 100, speed: 2.6, reach: .85, eatTime: 2, hpPerEat: 50, speedPerEat: .2, sizePerEat: .2, eatLimit: 3, awayLimit: 30},
+  gun: {shells: 2, reload: 2.5, interval: .6, pellets: 8, damage: 15, range: 12, spread: .06},
+  fleeSpeed: 2.4, wrongFine: 30000, defeatLoss: .3, closedSeconds: 20, bodyTime: 3, slimeTime: 2,
+  streak: {served: 5, bonus: .05, max: .5},   // 하룻밤 계산 인원 조건, 하루마다 오르는 일당 비율과 상한
 };
 /* 상품: id, 이름, 모양, 폭, 높이, 깊이, 정가, 원가, 색1, 색2, 인기, 태그, 유통시간(h) */
 const RAW = {
@@ -69,14 +83,14 @@ const RAW = {
     ['soju','소주','bottle',.065,.22,.065,1900,1250,'#4fa86a','#e9f7ea',8,'alcohol night'],
     ['mak','막걸리','bottle',.08,.25,.08,1800,1180,'#f2ede0','#4b8a5a',3,'alcohol night old']],
   F: [
-    ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',44],
-    ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',44],
-    ['roll','원조김밥','box',.2,.06,.07,2900,1900,'#26332a','#f4d35a',6,'meal fresh morning old',44],
-    ['sand','햄에그샌드','tri',.14,.13,.07,2900,1900,'#fff0cf','#e58a96',7,'meal fresh morning',54],
-    ['burg','불고기버거','box',.12,.08,.12,3200,2100,'#e6a552','#a02c1c',6,'meal fresh young',54],
-    ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',44],
-    ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',44],
-    ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',54],
+    ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',68],
+    ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',68],
+    ['roll','원조김밥','box',.2,.06,.07,2900,1900,'#26332a','#f4d35a',6,'meal fresh morning old',68],
+    ['sand','햄에그샌드','tri',.14,.13,.07,2900,1900,'#fff0cf','#e58a96',7,'meal fresh morning',78],
+    ['burg','불고기버거','box',.12,.08,.12,3200,2100,'#e6a552','#a02c1c',6,'meal fresh young',78],
+    ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',68],
+    ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',68],
+    ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',78],
     ['egg','구운계란','box',.13,.07,.06,2200,1450,'#c98f5c','#ffffff',5,'meal fresh',96],
     ['pud','우유푸딩','cup',.09,.08,.09,2600,1700,'#fff6dc','#b3661f',4,'meal fresh young',72]],
   I: [
@@ -105,18 +119,13 @@ const GROUP = {A1:'라면·즉석식',A2:'과자',B1:'간식·빵',B2:'생활용
 const ITEMS = [], BY = {};
 for (const g in RAW) RAW[g].forEach(r => {
   const [id,name,shape,w,h,d,price,cost,c1,c2,pop,tags,life] = r;
-  ITEMS.push(BY[id] = {id,name,shape,w,h,d,base:price,price,cost,c1,c2,pop,tags:tags.split(' '),life,g,promo:0});
+  ITEMS.push(BY[id] = {id,name,shape,w,h,d,price,cost,c1,c2,pop,tags:tags.split(' '),life,g});
 });
-const UPGRADES = {
-  cashier:{name:'계산 알바생',cost:0,desc:'매일 14시부터 22시까지 계산을 맡아요. 일급 82,560원.',hire:1},
-  stocker:{name:'진열 알바생',cost:0,desc:'매일 11시부터 16시까지 박스를 진열하고 청소해요. 일급 51,600원.',hire:1},
-  potato:{name:'군고구마 기계',cost:180000,desc:'추운 날 잘 팔리는 군고구마를 구울 수 있어요.'},
-  parasol:{name:'야외 파라솔',cost:120000,desc:'매장 앞에 자리가 2석 생기고 손님이 10% 늘어요.'},
-};
 const WEATHER = {
   sun:{n:'맑음',m:{}},
   rain:{n:'비',m:{umbrella:14,ice:.3,alcohol:1.3,ramen:1.4}},
   cold:{n:'한파·눈',m:{warm:6,ramen:1.6,hot:1.8,ice:.2,cool:.6}},
   heat:{n:'폭염',m:{ice:3.2,cool:2,warm:.05,ramen:.6}},
 };
-const WINDOW_PEAK = [[8,1.5],[10,.7],[12,1.7],[14,.7],[17,1.1],[19,1.7],[22,1.2],[24,.7]];
+/* 시각별 손님 수 배율 */
+const TRAFFIC = [[22,1.2],[24,1],[27,.85],[29,1],[30,1.1]];
