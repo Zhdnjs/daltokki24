@@ -9,6 +9,7 @@ const CFG = {
   messPatience: 6, minPatience: 20, // 치우지 않은 오염 하나마다 줄어드는 대기 시간(초)과 그 하한
   upkeepPerNight: 10000, hourlyWage: 10320, nightRate: 1.5, shiftHours: 8, // 2026년 최저시급, 야간 할증
   aidBelow: 80000, aidTo: 150000, // 발주 예산이 바닥나면 본사가 채워 주는 금액
+  priceUnit: 100,               // 게임에 나오는 금액의 최소 단위(원)
   noIdFine: 100000, noIdChance: .25, bagPrice: 100, walkSpeed: 3.3,
   repSale: .05, repKill: .12, repMiss: .015, // 계산 한 번, 괴물 처치로 오르고 품절로 내리는 평점
   slowFrameMs: 30, minPixelRatio: .75,  // 한 프레임이 이보다 오래 걸리면 해상도를 여기까지 낮춘다
@@ -20,68 +21,68 @@ const HORROR = {
     safe: 3, base: .1, step: .035, max: .35,   // 처음 몇 명은 안전하고, 안 변한 손님마다 확률이 오른다
     byHour: [[22, .7], [24, 1], [27, 1.35], [30, 1.6]], // 시각별 배율
     stage: {enter: 25, browse: 45, pay: 30},  // 변하는 시점의 비중
-    tell: 1.5, grow: .7, climb: 1.5, fakeTell: .1, // 전조, 몸이 커지는 시간, 계산대를 넘는 시간, 가짜 몸짓 확률
+    tell: 2.4, grow: 1.3, climb: 1.5, fakeTell: .18, // 전조, 몸이 커지는 시간, 계산대를 넘는 시간, 가짜 몸짓 확률
   },
   monster: {hp: 100, speed: 2.6, reach: .85, eatTime: 2, hpPerEat: 50, speedPerEat: .2, sizePerEat: .2, eatLimit: 3, awayLimit: 30},
-  gun: {shells: 2, reload: 2.5, interval: .6, pellets: 8, damage: 15, range: 12, spread: .06},
+  gun: {shells: 2, reload: 2.5, interval: .6, pellets: 8, aimed: 4, damage: 15, range: 12, spread: .06},
   fleeSpeed: 2.4, wrongFine: 30000, defeatLoss: .3, closedSeconds: 20, bodyTime: 3, slimeTime: 2,
   streak: {served: 5, bonus: .05, max: .5},   // 하룻밤 계산 인원 조건, 하루마다 오르는 일당 비율과 상한
 };
 /* 상품: id, 이름, 모양, 폭, 높이, 깊이, 정가, 원가, 색1, 색2, 인기, 태그, 유통시간(h) */
 const RAW = {
   A1: [
-    ['cup1','소고기 컵면','cup',.15,.09,.15,1200,750,'#d8341f','#ffd25a',9,'ramen hotfood'],
-    ['cup2','불맛 볶음면','cup',.13,.12,.13,1500,950,'#1f1a1a','#ff4a26',9,'ramen hotfood young'],
-    ['cup3','김치 컵면','cup',.16,.1,.16,1400,880,'#c2201c','#f5f0e0',7,'ramen hotfood'],
-    ['cup4','짜장 컵면','cup',.13,.12,.13,1500,940,'#4b2b17','#f0b63c',5,'ramen hotfood'],
-    ['rm1','얼큰 라면','bag',.15,.19,.05,1000,640,'#e03a22','#fff3d2',5,'home'],
-    ['rm2','순한 라면','bag',.15,.19,.05,1000,640,'#f0a02c','#fff3d2',3,'home'],
+    ['cup1','소고기 컵면','cup',.15,.09,.15,1200,700,'#d8341f','#ffd25a',9,'ramen hotfood'],
+    ['cup2','불맛 볶음면','cup',.13,.12,.13,1500,900,'#1f1a1a','#ff4a26',9,'ramen hotfood young'],
+    ['cup3','김치 컵면','cup',.16,.1,.16,1400,800,'#c2201c','#f5f0e0',7,'ramen hotfood'],
+    ['cup4','짜장 컵면','cup',.13,.12,.13,1500,900,'#4b2b17','#f0b63c',5,'ramen hotfood'],
+    ['rm1','얼큰 라면','bag',.15,.19,.05,1000,600,'#e03a22','#fff3d2',5,'home'],
+    ['rm2','순한 라면','bag',.15,.19,.05,1000,600,'#f0a02c','#fff3d2',3,'home'],
     ['rice','즉석밥','cup',.14,.06,.14,2100,1400,'#ffffff','#2d7a3a',5,'home old'],
     ['soup','미역국밥','cup',.14,.13,.14,4200,2800,'#f3ead8','#256b57',3,'home old hotfood']],
   A2: [
     ['sn1','새우칩','bag',.18,.25,.08,1700,1100,'#f2572e','#ffe9b8',8,'snack'],
-    ['sn2','감자칩','bag',.18,.25,.08,1900,1230,'#f4c321','#c2281c',8,'snack'],
+    ['sn2','감자칩','bag',.18,.25,.08,1900,1200,'#f4c321','#c2281c',8,'snack'],
     ['sn3','꿀버터 감자','bag',.18,.25,.08,2000,1300,'#ffe58a','#d98814',8,'snack young'],
     ['sn4','양파고리','bag',.18,.25,.08,1700,1100,'#8fb63a','#fff6d6',6,'snack'],
     ['sn5','옥수수콘','bag',.18,.25,.08,1700,1100,'#e9902a','#fff0c0',5,'snack'],
     ['sn6','카라멜 팝콘','bag',.18,.25,.08,2200,1400,'#a44a1c','#ffe1a0',4,'snack young'],
     ['pie','초코파이','box',.2,.13,.09,4800,3300,'#b3221d','#ffe9c2',4,'snack old'],
-    ['stick','초코막대','box',.1,.17,.03,1800,1150,'#d5232c','#ffffff',6,'snack young']],
+    ['stick','초코막대','box',.1,.17,.03,1800,1100,'#d5232c','#ffffff',6,'snack young']],
   B1: [
     ['jel1','포도젤리','bag',.13,.17,.04,1500,900,'#7a3a9a','#e5f0a0',7,'snack young'],
     ['jel2','곰젤리','bag',.13,.17,.04,1800,1100,'#35a04a','#ffe04a',5,'snack young'],
-    ['gum','자일 껌','box',.07,.1,.07,1200,720,'#2fa7a0','#ffffff',5,'snack'],
-    ['choco','밀크초콜릿','box',.16,.1,.02,1700,1050,'#5a2a18','#f4c66c',6,'snack'],
-    ['br1','크림빵','bag',.16,.14,.07,1600,1050,'#ffe9c4','#e88aa0',7,'bread young'],
-    ['br2','단팥빵','bag',.16,.14,.07,1500,980,'#c87b3a','#fff2d6',6,'bread old'],
-    ['br3','소보로빵','bag',.16,.14,.07,1500,980,'#e0a14e','#7a3f16',5,'bread old'],
-    ['nut','견과믹스','bag',.12,.16,.04,2200,1450,'#5d7a35','#f4e3b2',3,'snack old']],
+    ['gum','자일 껌','box',.07,.1,.07,1200,700,'#2fa7a0','#ffffff',5,'snack'],
+    ['choco','밀크초콜릿','box',.16,.1,.02,1700,1000,'#5a2a18','#f4c66c',6,'snack'],
+    ['br1','크림빵','bag',.16,.14,.07,1600,1000,'#ffe9c4','#e88aa0',7,'bread young'],
+    ['br2','단팥빵','bag',.16,.14,.07,1500,900,'#c87b3a','#fff2d6',6,'bread old'],
+    ['br3','소보로빵','bag',.16,.14,.07,1500,900,'#e0a14e','#7a3f16',5,'bread old'],
+    ['nut','견과믹스','bag',.12,.16,.04,2200,1400,'#5d7a35','#f4e3b2',3,'snack old']],
   B2: [
-    ['wet','물티슈','box',.2,.08,.11,1500,850,'#ffffff','#3f9fd6',4,'goods'],
+    ['wet','물티슈','box',.2,.08,.11,1500,800,'#ffffff','#3f9fd6',4,'goods'],
     ['tooth','칫솔세트','box',.08,.21,.03,3500,1900,'#2f86c9','#ffffff',2,'goods'],
-    ['tissue','여행휴지','box',.13,.1,.09,1200,680,'#f7c8d2','#ffffff',3,'goods'],
+    ['tissue','여행휴지','box',.13,.1,.09,1200,600,'#f7c8d2','#ffffff',3,'goods'],
     ['umb','비닐우산','box',.07,.28,.07,6000,3400,'#dfe9ee','#2a2f3a',1,'goods umbrella'],
     ['batt','건전지','box',.09,.13,.02,3900,2300,'#1f1f24','#e8a52a',2,'goods'],
     ['mask','마스크','box',.12,.17,.02,1500,700,'#f5f7f8','#6a8fa8',3,'goods'],
-    ['pack','손난로','bag',.11,.15,.03,1000,520,'#f05a28','#ffffff',2,'goods warm'],
-    ['trash','종량제봉투 20L','box',.18,.05,.14,490,460,'#f2f3ee','#38945a',3,'goods old']],
+    ['pack','손난로','bag',.11,.15,.03,1000,500,'#f05a28','#ffffff',2,'goods warm'],
+    ['trash','종량제봉투 20L','box',.18,.05,.14,500,400,'#f2f3ee','#38945a',3,'goods old']],
   C: [
-    ['water','생수','bottle',.07,.24,.07,1100,480,'#bfe3f2','#2a7fc9',10,'drink cool'],
-    ['barley','보리차','bottle',.07,.24,.07,1700,950,'#a86a28','#f6e7b8',5,'drink cool old'],
-    ['cola','콜라','bottle',.07,.24,.07,2300,1450,'#2c120d','#d6202a',9,'drink cool'],
-    ['cider','사이다','bottle',.07,.24,.07,2200,1380,'#d9f0dc','#1f9a4d',7,'drink cool'],
-    ['ion','이온음료','bottle',.07,.24,.07,2000,1250,'#dcefff','#2458b8',6,'drink cool'],
-    ['energy','에너지드링크','can',.06,.15,.06,1700,1050,'#17203a','#b6f02c',6,'drink young'],
-    ['cofcan','캔커피','can',.06,.13,.06,1400,850,'#6a4326','#f0dcb0',7,'drink morning'],
-    ['ameri','아메리카노','pouch',.11,.17,.06,1300,650,'#231a16','#c79a5b',9,'drink morning cool'],
-    ['banana','바나나우유','bottle',.08,.13,.08,1800,1150,'#fbe27a','#2f8f4a',9,'drink milk'],
-    ['straw','딸기우유','carton',.07,.14,.07,1700,1080,'#f6a3b4','#c32748',5,'drink milk young'],
-    ['milk','흰우유','carton',.07,.14,.07,1200,820,'#ffffff','#2b62b5',5,'drink milk'],
+    ['water','생수','bottle',.07,.24,.07,1100,400,'#bfe3f2','#2a7fc9',10,'drink cool'],
+    ['barley','보리차','bottle',.07,.24,.07,1700,900,'#a86a28','#f6e7b8',5,'drink cool old'],
+    ['cola','콜라','bottle',.07,.24,.07,2300,1400,'#2c120d','#d6202a',9,'drink cool'],
+    ['cider','사이다','bottle',.07,.24,.07,2200,1300,'#d9f0dc','#1f9a4d',7,'drink cool'],
+    ['ion','이온음료','bottle',.07,.24,.07,2000,1200,'#dcefff','#2458b8',6,'drink cool'],
+    ['energy','에너지드링크','can',.06,.15,.06,1700,1000,'#17203a','#b6f02c',6,'drink young'],
+    ['cofcan','캔커피','can',.06,.13,.06,1400,800,'#6a4326','#f0dcb0',7,'drink morning'],
+    ['ameri','아메리카노','pouch',.11,.17,.06,1300,600,'#231a16','#c79a5b',9,'drink morning cool'],
+    ['banana','바나나우유','bottle',.08,.13,.08,1800,1100,'#fbe27a','#2f8f4a',9,'drink milk'],
+    ['straw','딸기우유','carton',.07,.14,.07,1700,1000,'#f6a3b4','#c32748',5,'drink milk young'],
+    ['milk','흰우유','carton',.07,.14,.07,1200,800,'#ffffff','#2b62b5',5,'drink milk'],
     ['yog','요구르트','bottle',.06,.11,.06,1300,800,'#f1c79a','#d8432c',4,'drink old'],
     ['beer1','캔맥주','can',.066,.17,.066,2800,1800,'#e9b62c','#ffffff',8,'alcohol night'],
-    ['beer2','흑맥주','can',.066,.17,.066,3200,2050,'#241c18','#d9a441',4,'alcohol night'],
-    ['soju','소주','bottle',.065,.22,.065,1900,1250,'#4fa86a','#e9f7ea',8,'alcohol night'],
-    ['mak','막걸리','bottle',.08,.25,.08,1800,1180,'#f2ede0','#4b8a5a',3,'alcohol night old']],
+    ['beer2','흑맥주','can',.066,.17,.066,3200,2000,'#241c18','#d9a441',4,'alcohol night'],
+    ['soju','소주','bottle',.065,.22,.065,1900,1200,'#4fa86a','#e9f7ea',8,'alcohol night'],
+    ['mak','막걸리','bottle',.08,.25,.08,1800,1100,'#f2ede0','#4b8a5a',3,'alcohol night old']],
   F: [
     ['tri1','참치마요','tri',.12,.11,.06,1300,800,'#f3c93a','#23456b',11,'meal fresh morning young',68],
     ['tri2','전주비빔','tri',.12,.11,.06,1300,800,'#e0452b','#fff0d0',9,'meal fresh morning',68],
@@ -91,13 +92,13 @@ const RAW = {
     ['do1','제육도시락','tray',.22,.05,.17,4900,3300,'#d6472a','#ffffff',9,'meal fresh lunch',68],
     ['do2','불고기도시락','tray',.22,.05,.17,5200,3500,'#7a4a2a','#ffffff',7,'meal fresh lunch',68],
     ['salad','닭가슴살 샐러드','tray',.18,.06,.15,4300,2900,'#7fb84a','#f6efe0',4,'meal fresh lunch',78],
-    ['egg','구운계란','box',.13,.07,.06,2200,1450,'#c98f5c','#ffffff',5,'meal fresh',96],
+    ['egg','구운계란','box',.13,.07,.06,2200,1400,'#c98f5c','#ffffff',5,'meal fresh',96],
     ['pud','우유푸딩','cup',.09,.08,.09,2600,1700,'#fff6dc','#b3661f',4,'meal fresh young',72]],
   I: [
-    ['ice1','멜론바','flat',.1,.03,.2,1200,680,'#8fd07a','#ffffff',6,'ice'],
+    ['ice1','멜론바','flat',.1,.03,.2,1200,600,'#8fd07a','#ffffff',6,'ice'],
     ['ice2','초코콘','flat',.1,.03,.2,2200,1400,'#6a3520','#ffd98a',6,'ice young'],
-    ['ice3','쭈쭈바','flat',.1,.03,.2,1500,880,'#5fb4e6','#e8463a',4,'ice young']],
-  T: [['tobacco','담배','box',.055,.088,.022,4500,4050,'#e9e6df','#7b7f88',7,'tobacco']],
+    ['ice3','쭈쭈바','flat',.1,.03,.2,1500,800,'#5fb4e6','#e8463a',4,'ice young']],
+  T: [['tobacco','담배','box',.055,.088,.022,4500,4000,'#e9e6df','#7b7f88',7,'tobacco']],
   H: [
     ['chicken','닭다리 튀김','stick',.08,.17,.06,2900,1100,'#d08a35','#fff',6,'hot'],
     ['sausage','소시지바','stick',.05,.18,.05,2300,700,'#b5442c','#fff',5,'hot young'],

@@ -54,6 +54,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 /* ───────── 2. 도우미 ───────── */
 const $ = id => document.getElementById(id), rnd = (a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick = a => a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const unit = n => Math.round(n/CFG.priceUnit)*CFG.priceUnit;
 const won = n => Math.round(n).toLocaleString('ko-KR')+'원', PI=Math.PI;
 const curve=(k,x)=>{for(let i=1;i<k.length;i++)if(x<=k[i][0]){const a=k[i-1],b=k[i];return lerp(a[1],b[1],clamp((x-a[0])/(b[0]-a[0]),0,1))}return k.at(-1)[1]};
 const has=(it,t)=>it.tags.includes(t);
@@ -521,7 +522,7 @@ let noiseBuf;function noise(d,f,v,t=0,pan=0,type='lowpass',q=1){if(muted||!AC)re
 /* 소리가 난 곳의 거리와 좌우 */
 const hear=p=>{const dx=p.x-cam.position.x,dz=p.z-cam.position.z,d=Math.hypot(dx,dz)||1,a=mode==='play'?me.yaw:cam.rotation.y;return{v:clamp(1.15-d/13,.3,1),pan:clamp((dx*Math.cos(a)-dz*Math.sin(a))/d,-1,1)*.8}};
 const SFX={door(){tone(988,.5,0,.07);tone(784,.7,.22,.07)},beep(){tone(1760,.09,0,.08,'square')},cash(){[1318,1568,2093].forEach((f,i)=>tone(f,.18,i*.07,.08))},put(){tone(170,.09,0,.2,'triangle')},bad(){tone(220,.2,0,.12,'sawtooth');tone(165,.3,.15,.12,'sawtooth')},fry(){for(let i=0;i<12;i++)tone(rnd(2500,6000),.03,i*.05,.03,'square')},ok(){tone(880,.1,0,.08);tone(1174,.16,.09,.08)},
-  crack(p){const h=hear(p);for(let i=0;i<9;i++){const t=i*.15+rnd(.07);noise(.05,rnd(1500,3600),1.1*h.v,t,h.pan,'bandpass',2.5);noise(.03,rnd(500,900),1.2*h.v,t+.012,h.pan,'bandpass',2)}},
+  crack(p){const h=hear(p);for(let i=0;i<9;i++){const t=i/9*(HORROR.turn.tell-.15)+rnd(.07);noise(.05,rnd(1500,3600),1.1*h.v,t,h.pan,'bandpass',2.5);noise(.03,rnd(500,900),1.2*h.v,t+.012,h.pan,'bandpass',2)}},
   roar(p){const h=hear(p);noise(1.1,900,.5*h.v,0,h.pan);for(const f of[62,67,93])tone(f,1.1,0,.16*h.v,'sawtooth')},growl(p){const h=hear(p);noise(.6,320,.35*h.v,0,h.pan);tone(rnd(48,60),.6,0,.12*h.v,'sawtooth')},
   shot(){noise(.5,2600,1.1);noise(.16,6000,.5);tone(70,.25,0,.5,'sine')},click(){noise(.04,2600,.35,0,0,'bandpass',3)},reload(){this.click();noise(.06,1200,.5,.35,0,'bandpass',2);noise(.05,1800,.4,1,0,'bandpass',2);noise(.05,1800,.4,1.5,0,'bandpass',2);noise(.08,1400,.7,2.2,0,'bandpass',2)},
   chomp(p){const h=hear(p);for(let i=0;i<4;i++){noise(.12,700,.7*h.v,i*.45,h.pan);noise(.05,1900,.5*h.v,i*.45+.05,h.pan,'bandpass',2)}},splat(p){const h=hear(p);noise(.35,800,.7*h.v,0,h.pan)},beat(v){tone(52,.14,0,v);tone(46,.16,.2,v*.8)}};
@@ -610,13 +611,13 @@ function pay(){if(co.adult&&co.p.noId){fine(CFG.noIdFine);rep(-.3);toast(`신분
   if(co.cash&&co.step!=='change'){const t=coTotal(),u=pick([1000,5000,10000,10000,50000]);co.given=Math.ceil(t/u)*u;co.need=co.given-t;co.change=0;if(co.need){co.adult=false;co.step='change';say(co.p,`${won(co.given)} 드릴게요`);return drawPos()}}
   quest('sale');endCheckout(true)}
 function giveChange(){const d=co.change-co.need;if(d<0){say(co.p,'거스름돈이 모자라요',1);SFX.bad();rep(-.02);return}if(d>0){fine(d);toast(`거스름돈을 ${won(d)} 더 줬어요`,'bad')}quest('sale');endCheckout(true)}
-function drawPos(){const e=$('pos');if(mode!=='checkout')return;const head=`<header><h2>계산대</h2><button data-a="posclose">나가기</button></header>`;
-  if(!co){e.innerHTML=head+`<div class="list"><p>${queue.length?'손님이 다가오고 있어요.':'기다리는 손님이 없어요. 진열이나 청소를 하고 와도 됩니다.'}</p></div>`;return}
+function drawPos(){const e=$('pos');if(mode!=='checkout')return;const head=`<header><h2>계산대</h2></header>`,end=b=>`<div class="end"><button data-a="posclose">나가기</button>${b}</div>`;
+  if(!co){e.innerHTML=head+`<div class="list"><p>${queue.length?'손님이 다가오고 있어요.':'기다리는 손님이 없어요. 진열이나 청소를 하고 와도 됩니다.'}</p></div><footer>${end('')}</footer>`;return}
   const rows=co.lines.map(l=>{const n=co.units.filter(u=>u.l===l&&u.done).length;return`<div class="row ${n<l.q?'off':''}"><span>${l.it.name} ${n}/${l.q}</span><span>${n?won(l.it.price*n):'스캔 전'}</span></div>`}).join('')+(co.bag?`<div class="row"><span>비닐봉투</span><span>${won(CFG.bagPrice)}</span></div>`:'');
   let id='';if(co.id){const b=co.birth;id=co.p.noId?`<div class="row minus"><b>신분증을 안 가져왔어요</b><span>팔면 과태료 ${won(CFG.noIdFine)}</span></div>`:`<div class="id"><svg viewBox="0 0 52 64" width="52" height="64" aria-hidden="true"><rect width="52" height="64" rx="4" fill="#fff"/><circle cx="26" cy="24" r="11" fill="#e9bd97"/><path d="M14 22a12 12 0 0 1 24 0q-12-7-24 0" fill="#2b1d17"/><path d="M6 64q2-24 20-24t20 24z" fill="#4a6a7a"/></svg><small>신분증 (게임용)</small><b>${b.n} · ${b.y}.${String(b.m).padStart(2,'0')}.${String(b.d).padStart(2,'0')}</b><small>올해 ${YEAR}년, ${YEAR-19}년생까지 구매 가능</small></div>`}
-  let f='';if(co.step==='scan')f=`<button class="main" data-a="scan">다음 상품 스캔${touch?'':' (Space)'}</button>`;
-  else if(co.step==='pay')f=`<div class="btns">${co.adult?`<button data-a="id" ${co.id?'disabled':''}>신분증 확인</button><button data-a="refuse">판매 거절</button>`:''}<button data-a="bag" class="${co.adult?'wide':'wide'}">${co.bag?'봉투 빼기':'봉투 담기 (+100원)'}</button><button class="main wide" data-a="pay">${co.cash?'현금 받기':'카드 결제'}${touch?'':' (Space)'}</button></div>`;
-  else f=`<div class="row"><span>받은 돈</span><span>${won(co.given)}</span></div><div class="row"><span>거스름돈 ${won(co.need)}</span><span><b>${won(co.change)}</b></span></div><div class="cash">${[10000,5000,1000,500,100].map(v=>`<button data-a="coin" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div><div class="btns"><button data-a="coin0">다시 세기</button><button class="main" data-a="change">거스름돈 주기</button></div>`;
+  let f='';if(co.step==='scan')f=end(`<button class="main" data-a="scan">다음 상품 스캔${touch?'':' (Space)'}</button>`);
+  else if(co.step==='pay')f=`<div class="btns">${co.adult?`<button data-a="id" ${co.id?'disabled':''}>신분증 확인</button><button data-a="refuse">판매 거절</button>`:''}<button data-a="bag" class="${co.adult?'wide':'wide'}">${co.bag?'봉투 빼기':'봉투 담기 (+100원)'}</button></div>${end(`<button class="main" data-a="pay">${co.cash?'현금 받기':'카드 결제'}${touch?'':' (Space)'}</button>`)}`;
+  else f=`<div class="row"><span>받은 돈</span><span>${won(co.given)}</span></div><div class="row"><span>거스름돈 ${won(co.need)}</span><span><b>${won(co.change)}</b></span></div><div class="cash">${[10000,5000,1000,500,100].map(v=>`<button data-a="coin" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div><button data-a="coin0">다시 세기</button>${end('<button class="main" data-a="change">거스름돈 주기</button>')}`;
   e.innerHTML=head+`<div class="list">${co.wantBag?'<div class="row"><b>“봉투도 하나 주세요”</b><span></span></div>':''}${rows}${id?'<br>'+id:''}</div><footer><div class="total"><span>${co.step==='scan'?'스캔 중':'합계'}</span><span class="num">${won(co.step==='scan'?co.units.filter(u=>u.done).reduce((s,u)=>s+u.l.it.price,0):coTotal())}</span></div>${f}</footer>`}
 
 /* ───────── 13. 변신, 괴물, 샷건 ───────── 수치는 data.js의 HORROR */
@@ -658,14 +659,21 @@ function setGun(on){gun.held=on;gun.rel=gun.cool=gun.kick=0;if(!on)gun.shells=HO
 function toggleGun(){if(!gun.held&&carry)drop();setGun(!gun.held);SFX.click();if(gun.held)quest('gun')}
 function reload(){if(!gun.held||gun.rel>0||gun.shells===HORROR.gun.shells)return;gun.rel=HORROR.gun.reload;SFX.reload()}
 const COVER=[[-3.97,0,-2.45,-3.03,1.5,1.85],[-1.47,0,-2.45,-.53,1.5,1.85],[3,0,-1.7,3.8,.98,2.85],[3.8,0,2.35,6,.98,2.85]].map(a=>new THREE.Box3(new THREE.Vector3(...a.slice(0,3)),new THREE.Vector3(...a.slice(3)))),pel=new THREE.Ray(),pbox=new THREE.Box3(),ptmp=new THREE.Vector3(),right=new THREE.Vector3(),upv=new THREE.Vector3();
-function fire(){const C=HORROR.gun;if(mode!=='play'||!gun.held||gun.rel>0||gun.cool>0)return;if(!gun.shells)return reload();gun.shells--;gun.cool=C.interval;gun.kick=1;flash.intensity=40;flashS.visible=true;flashS.scale.setScalar(rnd(.5,.7));SFX.shot();
-  cam.updateMatrixWorld();right.setFromMatrixColumn(cam.matrixWorld,0);upv.setFromMatrixColumn(cam.matrixWorld,1);const hits=new Map();
-  for(let i=0;i<C.pellets;i++){const a=rnd(PI*2),q=Math.sqrt(rnd())*C.spread;cam.getWorldPosition(pel.origin);cam.getWorldDirection(pel.direction).addScaledVector(right,Math.cos(a)*q).addScaledVector(upv,Math.sin(a)*q).normalize();
-    let lim=C.range,who=null;const at=b=>{const h=pel.intersectBox(b,ptmp);return h?(b.containsPoint(pel.origin)?0:h.distanceTo(pel.origin)):1e9};for(const b of COVER)lim=Math.min(lim,at(b));
-    for(const p of people){if(p.gone)continue;const s=p.mon?.size||1,R=.28*s,y=p.sit?p.sit+SIT_Y:p.lift;pbox.min.set(p.x-R,y,p.z-R);pbox.max.set(p.x+R,y+(p.sit?1.4:1.78)*s,p.z+R);const d=at(pbox);if(d<lim){lim=d;who=p}}
-    if(who){hits.set(who,(hits.get(who)||0)+C.damage);if(who.mon||who===turning){pel.at(lim,ptmp);goo(ptmp.x,ptmp.y,ptmp.z,4)}}}
-  for(const[p,d]of hits){if(p===turning)killMonster(p);else if(p.mon){p.mon.hp-=d;p.mon.flinch=.25;if(p.mon.hp<=0)killMonster(p)}else if(d>=C.damage*2)hitInnocent(p)} // 한 발만 스친 것은 봐준다
-  if(!gun.shells)setTimeout(reload,C.interval*700)}
+/* 조준점에서 쏜 광선이 사람의 실제 모양(지금 자세의 메시)에 닿는 거리. 빗나가면 Infinity */
+const aimRay=new THREE.Raycaster();
+function aimAt(p){p.g.updateMatrixWorld(true);let d=Infinity;p.g.traverseVisible(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh){o.computeBoundingBox();o.computeBoundingSphere()}const h=aimRay.intersectObject(o,false)[0];if(h)d=Math.min(d,h.distance)});return d}
+/* 조준점이 가리키는 가장 가까운 한 사람이 표적이다. 평범한 손님은 조준점이 정확히 닿을 때만 맞고,
+   그 밖에는 퍼진 산탄이 괴물(과 변신 중인 손님)에게만 피해를 준다 */
+function fire(){const C=HORROR.gun;if(mode!=='play'||!gun.held||gun.rel>0||gun.cool>0)return;if(!gun.shells)return reload();gun.shells--;gun.cool=C.interval;gun.kick=1;flash.intensity=40;flashS.visible=true;flashS.scale.setScalar(rnd(.5,.7));SFX.shot();if(!gun.shells)setTimeout(reload,C.interval*700);
+  cam.rotation.set(me.pitch,me.yaw,0);cam.updateMatrixWorld();cam.getWorldPosition(pel.origin);cam.getWorldDirection(pel.direction);right.setFromMatrixColumn(cam.matrixWorld,0);upv.setFromMatrixColumn(cam.matrixWorld,1);
+  const at=b=>{const h=pel.intersectBox(b,ptmp);return h?(b.containsPoint(pel.origin)?0:h.distanceTo(pel.origin)):Infinity},wall=()=>COVER.reduce((d,b)=>Math.min(d,at(b)),C.range);
+  aimRay.set(pel.origin,pel.direction);let lim=wall(),who=null;for(const p of people){if(p.gone)continue;const d=aimAt(p);if(d<lim){lim=d;who=p}}
+  if(who&&!who.mon&&who!==turning)return hitInnocent(who);
+  const foe=who||mon||turning;if(!foe||foe.gone)return;let n=0;const s=foe.mon?.size||1,R=.28*s,y=foe.lift,fwd=pel.direction.clone();
+  pbox.min.set(foe.x-R,y,foe.z-R);pbox.max.set(foe.x+R,y+1.78*s,foe.z+R);
+  for(let i=0;i<C.pellets;i++){const a=rnd(PI*2),q=Math.sqrt(rnd())*C.spread;pel.direction.copy(fwd).addScaledVector(right,Math.cos(a)*q).addScaledVector(upv,Math.sin(a)*q).normalize();const d=at(pbox);if(d<wall()){n++;pel.at(d,ptmp);goo(ptmp.x,ptmp.y,ptmp.z,4)}}
+  if(who)n=Math.max(n,C.aimed);if(!n)return; // 정확히 조준했으면 산탄이 흩어져도 최소 피해를 준다
+  if(!foe.mon)return killMonster(foe);foe.mon.hp-=n*C.damage;foe.mon.flinch=.25;if(foe.mon.hp<=0)killMonster(foe)}
 /* 점액 방울 */
 const GN=90,gooM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.022,1),new THREE.MeshStandardMaterial({color:'#18240f',roughness:.1}),GN),gooP=Array.from({length:GN},()=>({y:-9}));let gooI=0;gooM.frustumCulled=false;scene.add(gooM);
 function goo(x,y,z,n){for(let i=0;i<n;i++)Object.assign(gooP[gooI=(gooI+1)%GN],{x,y,z,vx:rnd(-1.7,1.7),vy:rnd(.3,3),vz:rnd(-1.7,1.7),s:rnd(.5,1.9)})}
@@ -688,7 +696,7 @@ let lampK=.74;
 function hudNight(){$('ammo').hidden=!gun.held||mode!=='play';$('ammo').textContent=gun.rel>0?'재장전 중…':`탄 ${gun.shells} / ${HORROR.gun.shells}`;
   const t=shut>0?`영업 정지 중 · ${Math.ceil(shut)}초 뒤 다시 엽니다`:mon?(mon.mon.away>0?`가게로 돌아가세요 · ${Math.ceil(HORROR.monster.awayLimit-mon.mon.away)}초`:gun.held?'괴물이 나타났습니다':'괴물이 나타났습니다 · 계산대 뒤 샷건을 잡으세요'):'';$('alert').hidden=!t;$('alert').textContent=t;document.body.classList.toggle('danger',!!mon)}
 /* 패배: 오늘 매출 일부를 잃고 잠시 문을 닫는다 */
-function defeat(why){const n=Math.round(G.pend*HORROR.defeatLoss),had=G.streak;G.pend-=n;G.stat.robbed+=n;G.stat.downs++;G.streak=0;rep(-.2);clearFloor();clearGore();if(carry)drop();setGun(false);shut=HORROR.closedSeconds;spawnT=2;Object.assign(me,{x:1.2,z:6.4,yaw:0,pitch:0});if(mode!=='play')setMode('play');SFX.bad();
+function defeat(why){const n=unit(G.pend*HORROR.defeatLoss),had=G.streak;G.pend-=n;G.stat.robbed+=n;G.stat.downs++;G.streak=0;rep(-.2);clearFloor();clearGore();if(carry)drop();setGun(false);shut=HORROR.closedSeconds;spawnT=2;Object.assign(me,{x:1.2,z:6.4,yaw:0,pitch:0});if(mode!=='play')setMode('play');SFX.bad();
   const e=$('down');e.hidden=true;void e.offsetWidth;e.innerHTML=`<b>${why}</b><span>오늘 매출 ${won(n)}을 잃었습니다${had?` · 연속 ${had}일 기록이 끊겼습니다`:''}</span>`;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,4200);save()}
 function discard(s){const n=s.expired;s.expired=0;refresh(s);G.stat.waste+=n*s.it.cost;SFX.put();toast(`${s.it.name} ${n}개 폐기 (원가 ${won(n*s.it.cost)})`)}
 
@@ -806,7 +814,7 @@ function clearFloor(){if(co){co.units.forEach(u=>scene.remove(u.m));co=null}for(
 function endDay(){const s=G.stat,K=HORROR.streak;if(mode==='checkout')closePos();clearFloor();if(carry)drop();setGun(false);
   const mess=corpses.length+dirt.filter(d=>d.slime).length;if(mess)rep(-.05*mess);clearGore();
   G.cash+=G.pend-CFG.upkeepPerNight;const sales=G.pend;G.pend=0;const aid=G.cash<CFG.aidBelow?CFG.aidTo-G.cash:0;if(aid){G.cash+=aid;rep(-.3)}
-  const safe=!s.downs&&s.served>=K.served;if(safe)G.streak++;G.best=Math.max(G.best,G.streak);const wage=CFG.hourlyWage*CFG.nightRate*CFG.shiftHours,bonus=Math.round(wage*Math.min(K.max,K.bonus*G.streak));G.saved+=wage+bonus;setMode('report');
+  const safe=!s.downs&&s.served>=K.served;if(safe)G.streak++;G.best=Math.max(G.best,G.streak);const wage=unit(CFG.hourlyWage*CFG.nightRate*CFG.shiftHours),bonus=unit(wage*Math.min(K.max,K.bonus*G.streak));G.saved+=wage+bonus;setMode('report');
   const mx=Math.max(1,...s.hours),R=(a,v,c='')=>`<div class="row ${c}"><span>${a}</span><span>${v}</span></div>`;
   $('report').innerHTML=`<div id="receipt" role="dialog" aria-label="아침 정산"><h2>${G.day}일째 밤, 퇴근</h2><p>${s.downs?`괴물에게 ${s.downs}번 당했습니다`:safe?`무사히 버틴 밤 ${G.streak}일 연속`:`손님 ${K.served}명을 계산해야 연속 기록이 쌓입니다`} · 최고 ${G.best}일</p>${R('막은 괴물',s.kills+'마리')}${R('계산한 손님',s.served+'명')}${s.eaten?R('잡아먹힌 손님',s.eaten+'명','minus'):''}${s.wrong?R('잘못 쏜 손님',s.wrong+'명','minus'):''}<br>${R('매출',won(s.sales))}${s.robbed?R('괴물에게 잃은 매출','-'+won(s.robbed),'minus'):''}${s.fine?R('벌금·계산 실수','-'+won(s.fine),'minus'):''}${R('매장 유지비','-'+won(CFG.upkeepPerNight))}${aid?R('본사 긴급 지원금 (평점 -0.3)','+'+won(aid)):''}${R('내일 발주 예산',won(G.cash))}${mess?`<small>치우지 않은 시체·점액 ${mess}개로 평점이 내려갔어요</small>`:''}<div class="total" style="padding:12px 0 0"><b>오늘 일당</b><span class="num">${won(wage+bonus)}</span></div><small>${bonus?`연속 근무 보너스 ${won(bonus)} 포함 · `:''}지금까지 모은 일당 ${won(G.saved)}</small><div class="hours" aria-hidden="true">${s.hours.map(v=>`<i style="height:${v/mx*100}%"></i>`).join('')}</div><div class="axis"><span>22시</span><span>시간대별 매출</span><span>6시</span></div><button class="main" data-a="nextday">다음 날 밤 출근하기</button></div>`;
   G.closed=1;save()}
@@ -814,7 +822,7 @@ function nextDay(){G.closed=0;G.day++;G.hour=CFG.openHour;G.stat=newStat();G.cal
 function serial(){return{G,rows:slots.map(s=>[s.it.id,s.stock,s.expired,s.batches]),boxes:[...boxes,...(carry?[carry]:[])].map(b=>[b.id,b.n]),danger:!!mon,v:1}}
 function save(){if(mode==='title')return;try{localStorage.setItem(SAVE,JSON.stringify(serial()))}catch{}}
 function read(){try{return JSON.parse(localStorage.getItem(SAVE))}catch{return null}}
-function load(d){G={...fresh(),...d.G};for(const[id,n,x,b]of d.rows){const s=SLOT[id];if(!s)continue;Object.assign(s,{stock:n,expired:x,batches:b});refresh(s)}for(const[id,n]of d.boxes)if(BY[id])addBox(id,n);if(d.danger&&G.streak){G.streak=0;toast('괴물을 두고 자리를 떠나 연속 기록이 끊겼어요','bad')}}
+function load(d){G={...fresh(),...d.G};for(const k of['cash','pend','saved'])G[k]=unit(G[k]);for(const[id,n,x,b]of d.rows){const s=SLOT[id];if(!s)continue;Object.assign(s,{stock:n,expired:x,batches:b});refresh(s)}for(const[id,n]of d.boxes)if(BY[id])addBox(id,n);if(d.danger&&G.streak){G.streak=0;toast('괴물을 두고 자리를 떠나 연속 기록이 끊겼어요','bad')}}
 function newGame(){G=fresh();for(const s of slots){s.stock=s.expired=0;s.batches=[];if(s.it.g!=='H')putStock(s,Math.round(s.cap*rnd(.36,.95)),s.it.life?now()+rnd(8,s.it.life):0);refresh(s)}putStock(SLOT.chicken,5);
   for(const id of['tri1','cup2','water'])takeStock(SLOT[id],SLOT[id].stock-3);for(const id of['tri1','cup2','water'])addBox(id)}
 function wipe(){clearFloor();clearGore();dropCarry();setGun(false);shut=0;lose='';[...boxes].forEach(b=>scene.remove(b.m));boxes.length=0;[...trash].forEach(t=>clean(trash,t));[...dirt].forEach(t=>clean(dirt,t));G.pending=[];cart={}}

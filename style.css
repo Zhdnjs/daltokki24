@@ -52,7 +52,7 @@ button.main{background:var(--hot-d);border-color:var(--hot-d);color:#fff}button.
 /* 계산 */
 #pos{position:fixed;right:16px;top:16px;bottom:16px;width:min(390px,calc(100vw - 32px));background:var(--paper);border-radius:10px;box-shadow:0 8px 40px #0008;display:flex;flex-direction:column;overflow:hidden}
 #pos header{background:var(--hot-d);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
-#pos header h2{font-size:26px}#pos header button{background:none;border-color:#fff9;color:#fff}
+#pos header h2{font-size:26px}
 #pos .list{flex:1;overflow:auto;padding:8px 18px}
 .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .row.off{color:#8a7f76}.row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -60,6 +60,7 @@ button.main{background:var(--hot-d);border-color:var(--hot-d);color:#fff}button.
 #pos footer{padding:12px 18px 16px;border-top:2px solid var(--ink);display:grid;gap:10px}
 .total{display:flex;justify-content:space-between;align-items:baseline}.total .num{font-size:36px}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.btns .wide{grid-column:1/-1}
+.end{display:flex;gap:8px}.end button{flex:1}.end .main{flex:2.4}
 .cash{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cash button{padding:6px 0;font-size:14px}
 .id{border-radius:10px;background:#dcebf5;border:1.5px solid #7797ab;padding:10px 14px;display:grid;grid-template-columns:52px 1fr;gap:4px 14px;align-items:center}
 .id svg{grid-row:1/4}.id b{font-size:20px}.id small{color:#38505e;font-size:14px}
